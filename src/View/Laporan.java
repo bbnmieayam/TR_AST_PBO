@@ -4,6 +4,13 @@
  */
 package View;
 
+import Controller.LaporanController;
+import Controller.PelangganController;
+import java.time.LocalDate;
+import javax.swing.JOptionPane;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author LENOVO
@@ -17,6 +24,7 @@ public class Laporan extends javax.swing.JFrame {
      */
     public Laporan() {
         initComponents();
+        siapkan();
     }
 
     /**
@@ -269,7 +277,7 @@ public class Laporan extends javax.swing.JFrame {
                                 .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
                                 .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                .addContainerGap(787, Short.MAX_VALUE))
+                .addContainerGap(34, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -310,6 +318,300 @@ public class Laporan extends javax.swing.JFrame {
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_jButton2ActionPerformed
+
+    // ============================================================
+    // LOGIKA LAPORAN
+    // ============================================================
+    LaporanController lc = new LaporanController();
+    PelangganController plc = new PelangganController();
+
+    private final java.text.NumberFormat rp
+            = java.text.NumberFormat.getCurrencyInstance(new java.util.Locale("id", "ID"));
+
+    // true = tabel pendapatan (bisa buka nota), false = tabel riwayat pelanggan
+    private boolean modePendapatan = true;
+
+    private void siapkan() {
+        rp.setMaximumFractionDigits(0);
+
+        // kotak ringkasan hanya untuk menampilkan
+        for (JTextField t : new JTextField[]{LaporanTextTotal, LaporanTextCash, LaporanTextQris, LaporanTextTransaksi}) {
+            t.setEditable(false);
+        }
+        jTable1.setDefaultEditor(Object.class, null);
+        jTable1.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+
+        // klik dua kali pada baris transaksi -> tampilkan nota
+        jTable1.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                if (e.getClickCount() == 2) {
+                    lihatNota();
+                }
+            }
+        });
+
+        pasangMenu();
+
+        // navigasi (jButton6 = Laporan = halaman ini)
+        jButton1.addActionListener(e -> Navigasi.pindah(this, new Layanan()));
+        jButton2.addActionListener(e -> Navigasi.pindah(this, new Pemesanan()));
+        jButton3.addActionListener(e -> Navigasi.pindah(this, new Pembayaran()));
+        jButton4.addActionListener(e -> Navigasi.pindah(this, new Pegawai()));
+        jButton5.addActionListener(e -> Navigasi.pindah(this, new Pelanggan()));
+
+        tampilSemuaPendapatan(); // tampilan awal
+        pack(); // ukuran jendela menyesuaikan setelah menu ditambahkan
+    }
+
+    // menu "Tampilkan" di bagian atas jendela
+    private void pasangMenu() {
+        javax.swing.JMenuBar bar = new javax.swing.JMenuBar();
+        javax.swing.JMenu menu = new javax.swing.JMenu("Tampilkan");
+
+        javax.swing.JMenuItem semua = new javax.swing.JMenuItem("Semua pendapatan");
+        semua.addActionListener(e -> tampilSemuaPendapatan());
+
+        javax.swing.JMenuItem hariIni = new javax.swing.JMenuItem("Pendapatan hari ini");
+        hariIni.addActionListener(e -> {
+            String hari = LocalDate.now().toString();
+            tampilRentang(hari, hari);
+        });
+
+        javax.swing.JMenuItem rentang = new javax.swing.JMenuItem("Pendapatan per tanggal...");
+        rentang.addActionListener(e -> pilihRentang());
+
+        javax.swing.JMenuItem riwayat = new javax.swing.JMenuItem("Riwayat layanan pelanggan...");
+        riwayat.addActionListener(e -> pilihRiwayat());
+
+        javax.swing.JMenuItem nota = new javax.swing.JMenuItem("Lihat nota transaksi terpilih");
+        nota.addActionListener(e -> lihatNota());
+
+        menu.add(semua);
+        menu.add(hariIni);
+        menu.add(rentang);
+        menu.addSeparator();
+        menu.add(riwayat);
+        menu.addSeparator();
+        menu.add(nota);
+        bar.add(menu);
+        setJMenuBar(bar);
+    }
+
+    // ---------- laporan pendapatan ----------
+
+    private void tampilSemuaPendapatan() {
+        double total = lc.tampilkanSemuaPendapatan();
+        sesudahPendapatan(total, "Laporan Pendapatan");
+    }
+
+    private void tampilRentang(String dari, String sampai) {
+        double total = lc.tampilkanLaporanPendapatan(dari, sampai);
+        String judul = dari.equals(sampai)
+                ? "Pendapatan " + dari
+                : "Pendapatan " + dari + " s/d " + sampai;
+        sesudahPendapatan(total, judul);
+    }
+
+    // pasang tabel pendapatan dan isi kotak ringkasan
+    private void sesudahPendapatan(double total, String judul) {
+        if (!lc.pesan.isEmpty()) { // input tanggal salah atau query gagal
+            JOptionPane.showMessageDialog(this, lc.pesan);
+            return;
+        }
+        jTable1.setModel(lc.createTablePendapatan());
+        aturKolomPendapatan();
+
+        LaporanTextTotal.setText(rp.format(total));
+        LaporanTextCash.setText(rp.format(lc.totalCash));
+        LaporanTextQris.setText(rp.format(lc.totalQris));
+        LaporanTextTransaksi.setText(String.valueOf(lc.jumlahTransaksi));
+
+        jLabel1.setText(judul);
+        modePendapatan = true;
+        jTable1.setToolTipText("Klik dua kali pada baris untuk melihat nota");
+    }
+
+    private void pilihRentang() {
+        JTextField dari = new JTextField(LocalDate.now().withDayOfMonth(1).toString(), 10);
+        JTextField sampai = new JTextField(LocalDate.now().toString(), 10);
+        Object[] isi = {"Dari tanggal (yyyy-MM-dd):", dari, "Sampai tanggal (yyyy-MM-dd):", sampai};
+        int jawab = JOptionPane.showConfirmDialog(this, isi, "Pendapatan per tanggal",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (jawab == JOptionPane.OK_OPTION) {
+            tampilRentang(dari.getText().trim(), sampai.getText().trim());
+        }
+    }
+
+    // ---------- riwayat layanan pelanggan ----------
+
+    private void pilihRiwayat() {
+        DefaultTableModel m = plc.createTable(); // kolom: id, nama, no_hp
+        plc.tampilkanPelanggan();
+        if (m.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "Belum ada data pelanggan.");
+            return;
+        }
+        String[] item = new String[m.getRowCount()];
+        for (int i = 0; i < item.length; i++) {
+            item[i] = m.getValueAt(i, 0) + " - " + m.getValueAt(i, 1) + " (" + m.getValueAt(i, 2) + ")";
+        }
+        Object hasil = JOptionPane.showInputDialog(this, "Pilih pelanggan:", "Riwayat layanan",
+                JOptionPane.QUESTION_MESSAGE, null, item, item[0]);
+        if (hasil == null) {
+            return;
+        }
+        String pilihan = hasil.toString();
+        int id = Integer.parseInt(pilihan.substring(0, pilihan.indexOf(" - ")).trim());
+        String nama = String.valueOf(m.getValueAt(java.util.Arrays.asList(item).indexOf(pilihan), 1));
+
+        lc.tampilkanRiwayatPelanggan(id);
+        if (!lc.pesan.isEmpty()) {
+            JOptionPane.showMessageDialog(this, lc.pesan);
+            return;
+        }
+        jTable1.setModel(lc.createTableRiwayat());
+        aturKolomRiwayat();
+
+        // kotak ringkasan khusus pendapatan, tidak dipakai di tampilan riwayat
+        LaporanTextTotal.setText("-");
+        LaporanTextCash.setText("-");
+        LaporanTextQris.setText("-");
+        LaporanTextTransaksi.setText("-");
+
+        jLabel1.setText("Riwayat Layanan: " + nama);
+        modePendapatan = false;
+        jTable1.setToolTipText(null);
+
+        if (jTable1.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, nama + " belum punya riwayat layanan.");
+        }
+    }
+
+    // ---------- nota transaksi ----------
+
+    private void lihatNota() {
+        if (!modePendapatan) {
+            JOptionPane.showMessageDialog(this,
+                    "Nota hanya tersedia di tampilan pendapatan.\nPilih Tampilkan > Semua pendapatan.");
+            return;
+        }
+        int baris = jTable1.getSelectedRow();
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih transaksi di tabel dulu.");
+            return;
+        }
+        int id = ((Number) jTable1.getValueAt(baris, 0)).intValue();
+        String[] d = lc.dataNota(id); // {id, waktu, pelanggan, layanan, pegawai, metode, total, bayar, kembalian}
+        if (d == null) {
+            JOptionPane.showMessageDialog(this, lc.pesan);
+            return;
+        }
+
+        String teks = "          NOTA SALON 67\n"
+                + "-------------------------------------\n"
+                + String.format("No. Transaksi : %s%n", d[0])
+                + String.format("Tanggal Bayar : %s%n", d[1].length() >= 16 ? d[1].substring(0, 16) : d[1])
+                + String.format("Pelanggan     : %s%n", d[2])
+                + String.format("Terapis       : %s%n", d[4])
+                + String.format("Layanan       : %s%n", d[3])
+                + "-------------------------------------\n"
+                + String.format("Total         : %s%n", rp.format(Double.parseDouble(d[6])))
+                + String.format("Metode        : %s%n", d[5])
+                + String.format("Dibayar       : %s%n", rp.format(Double.parseDouble(d[7])))
+                + String.format("Kembalian     : %s%n", rp.format(Double.parseDouble(d[8])))
+                + "-------------------------------------\n"
+                + "           Terima kasih\n";
+
+        javax.swing.JTextArea area = new javax.swing.JTextArea(teks);
+        area.setEditable(false);
+        area.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.PLAIN, 13));
+
+        int pilih = JOptionPane.showOptionDialog(this, area, "Nota Transaksi",
+                JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE, null,
+                new String[]{"Cetak", "Tutup"}, "Tutup");
+        if (pilih == 0) {
+            try {
+                area.print(); // dialog cetak (bisa "Print to PDF")
+            } catch (java.awt.print.PrinterException e) {
+                JOptionPane.showMessageDialog(this, "Gagal mencetak nota.");
+            }
+        }
+    }
+
+    // ---------- tampilan kolom tabel ----------
+
+    private void aturKolomPendapatan() {
+        javax.swing.table.TableColumnModel k = jTable1.getColumnModel();
+        // urutan kolom: No Transaksi, Tanggal Bayar, Pelanggan, Terapis, Layanan, Metode, Dibayar, Kembalian
+        String[] judul = {"No Transaksi", "Tanggal Bayar", "Pelanggan", "Terapis", "Layanan", "Metode", "Dibayar", "Kembalian"};
+        int[] lebar = {95, 130, 130, 120, 200, 70, 100, 100};
+        for (int i = 0; i < lebar.length; i++) {
+            k.getColumn(i).setHeaderValue(judul[i]);
+            k.getColumn(i).setPreferredWidth(lebar[i]);
+        }
+        k.getColumn(0).setCellRenderer(rendererTengah());
+        k.getColumn(5).setCellRenderer(rendererTengah());
+        k.getColumn(1).setCellRenderer(new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            protected void setValue(Object v) { // 2026-11-29 14:30:00 -> 2026-11-29 14:30
+                String s = String.valueOf(v);
+                setText(s.length() >= 16 ? s.substring(0, 16) : s);
+            }
+        });
+        javax.swing.table.TableCellRenderer teks = rendererTeks();
+        k.getColumn(2).setCellRenderer(teks);
+        k.getColumn(3).setCellRenderer(teks);
+        k.getColumn(4).setCellRenderer(teks);
+        k.getColumn(6).setCellRenderer(rendererUang());
+        k.getColumn(7).setCellRenderer(rendererUang());
+    }
+
+    private void aturKolomRiwayat() {
+        javax.swing.table.TableColumnModel k = jTable1.getColumnModel();
+        String[] judul = {"Tanggal", "Jam", "Pelanggan", "Layanan", "Terapis", "Biaya", "Status"};
+        int[] lebar = {90, 60, 140, 220, 130, 100, 110};
+        for (int i = 0; i < lebar.length; i++) {
+            k.getColumn(i).setHeaderValue(judul[i]);
+            k.getColumn(i).setPreferredWidth(lebar[i]);
+        }
+        k.getColumn(0).setCellRenderer(rendererTengah());
+        k.getColumn(1).setCellRenderer(rendererTengah());
+        javax.swing.table.TableCellRenderer teks = rendererTeks();
+        k.getColumn(2).setCellRenderer(teks);
+        k.getColumn(3).setCellRenderer(teks);
+        k.getColumn(4).setCellRenderer(teks);
+        k.getColumn(5).setCellRenderer(rendererUang());
+    }
+
+    private javax.swing.table.DefaultTableCellRenderer rendererTengah() {
+        javax.swing.table.DefaultTableCellRenderer r = new javax.swing.table.DefaultTableCellRenderer();
+        r.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        return r;
+    }
+
+    // teks panjang: arahkan mouse untuk melihat isi lengkapnya
+    private javax.swing.table.DefaultTableCellRenderer rendererTeks() {
+        return new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            protected void setValue(Object v) {
+                super.setValue(v);
+                setToolTipText(v == null ? null : v.toString());
+            }
+        };
+    }
+
+    // 75000.0 -> Rp75.000 (rata kanan)
+    private javax.swing.table.DefaultTableCellRenderer rendererUang() {
+        javax.swing.table.DefaultTableCellRenderer r = new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            protected void setValue(Object v) {
+                setText(v instanceof Number ? rp.format(((Number) v).doubleValue()) : String.valueOf(v));
+            }
+        };
+        r.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        return r;
+    }
 
     /**
      * @param args the command line arguments

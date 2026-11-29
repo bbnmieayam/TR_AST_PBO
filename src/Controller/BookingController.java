@@ -26,7 +26,7 @@ public class BookingController {
         this.stm = db.stm;
     }
 
-    // ==================== Method 1: Buat model/desain tabel ====================
+    //Method 1: Buat model/desain tabel
     public DefaultTableModel createTable() {
         this.dtm = new DefaultTableModel();
         this.dtm.addColumn("ID Booking");
@@ -40,7 +40,7 @@ public class BookingController {
         return this.dtm;
     }
 
-    // ==================== Method 2: SELECT semua booking (isi JTable) ====================
+    //Method 2: SELECT semua booking (isi JTable)
     public void tampilkanBooking() {
         try {
             // bersihkan isi tabel virtual
@@ -57,7 +57,7 @@ public class BookingController {
                     + "JOIN booking_layanan bl ON bl.id_booking = b.id "
                     + "JOIN layanan l ON l.id = bl.id_layanan "
                     + "GROUP BY b.id, pl.nama, pg.nama, b.waktu_mulai, b.waktu_selesai, b.status, b.total_biaya "
-                    + "ORDER BY b.waktu_mulai DESC";
+                    + "ORDER BY id";
             this.res = this.stm.executeQuery(sql);
 
             // masukkan hasil query ke tabel virtual
@@ -78,7 +78,7 @@ public class BookingController {
         }
     }
 
-    // ==================== Method 3: INSERT booking ====================
+    // Method 3: INSERT booking
     // idLayanan boleh lebih dari satu, mis. new int[]{1, 3}
     public boolean tambahBooking(int idPelanggan, int[] idLayanan, int idPegawai, Timestamp mulai) {
         // 1. validasi input
@@ -131,6 +131,17 @@ public class BookingController {
                 this.pesan = "Pegawai sudah punya jadwal pada jam tersebut.";
                 return false;
             }
+            
+            // jika pelanggan yang sama juga tidak boleh punya dua booking yang bertabrakan
+            this.sql = "SELECT COUNT(*) FROM booking WHERE id_pelanggan = " + bk.getId_pelanggan()
+                    + " AND status <> 'SELESAI'"
+                    + " AND '" + bk.getWaktu_mulai() + "' < waktu_selesai"
+                    + " AND '" + bk.getWaktu_selesai() + "' > waktu_mulai";
+            this.res = this.stm.executeQuery(sql);
+            if (res.next() && res.getInt(1) > 0) {
+                this.pesan = "Pelanggan sudah punya booking pada jam tersebut.";
+                return false;
+            }
 
             // 5. simpan booking, ambil id barunya
             this.sql = "INSERT INTO booking (id_pelanggan, id_pegawai, waktu_mulai, waktu_selesai, status, total_biaya) VALUES ("
@@ -162,7 +173,7 @@ public class BookingController {
         }
     }
 
-    // ==================== Method 4: UPDATE status ====================
+    //Method 4: UPDATE status
     // Status hanya boleh maju satu langkah: MENUNGGU -> SEDANG_DILAYANI -> SELESAI
     public boolean ubahStatus(int idBooking, String statusBaru) {
         try {
@@ -200,7 +211,7 @@ public class BookingController {
         return ubahStatus(idBooking, "SELESAI");
     }
 
-    // ==================== Method 5 & 6: hitung (untuk label di form sebelum disimpan) ====================
+    // Method 5 & 6: hitung (untuk label di form sebelum disimpan)
     public double hitungTotalBiaya(int[] idLayanan) {
         double[] r = ringkas(daftarId(idLayanan));
         return r == null ? 0 : r[1];
@@ -211,7 +222,7 @@ public class BookingController {
         return r == null ? 0 : (int) r[2];
     }
 
-    // ==================== helper ====================
+    // helper
 
     // cek apakah baris dengan id tersebut ada di tabel (nama tabel selalu dari kode, bukan input)
     private boolean ada(String tabel, int id) {

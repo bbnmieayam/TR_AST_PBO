@@ -4,6 +4,11 @@
  */
 package View;
 
+import Controller.PelangganController;
+import javax.swing.JOptionPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author LENOVO
@@ -17,6 +22,7 @@ public class Pelanggan extends javax.swing.JFrame {
      */
     public Pelanggan() {
         initComponents();
+        siapkan();
     }
 
     /**
@@ -233,7 +239,7 @@ public class Pelanggan extends javax.swing.JFrame {
 
         jLabel8.setText("No Hp");
 
-        PelangganTextUNohp.setText("jTextField6");
+        PelangganTextUNohp.addActionListener(this::PelangganTextUNohpActionPerformed);
 
         jButton4.setText("Ubah");
         jButton4.addActionListener(this::jButton4ActionPerformed);
@@ -413,6 +419,157 @@ public class Pelanggan extends javax.swing.JFrame {
     private void PelangganHIdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PelangganHIdActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_PelangganHIdActionPerformed
+
+    private void PelangganTextUNohpActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PelangganTextUNohpActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_PelangganTextUNohpActionPerformed
+
+    PelangganController plc = new PelangganController();
+
+    // dipanggil dari konstruktor, setelah initComponents()
+    private void siapkan() {
+        PelangganTextUNohp.setText(""); // di desain masih berisi teks bawaan "jTextField6"
+
+        // satu model dipakai tiga tabel (Data, Ubah, Hapus) supaya isinya selalu sama
+        DefaultTableModel model = plc.createTable();
+        jTable1.setModel(model);
+        jTable2.setModel(model);
+        jTable3.setModel(model);
+        jTable1.setDefaultEditor(Object.class, null);
+        jTable2.setDefaultEditor(Object.class, null);
+        jTable3.setDefaultEditor(Object.class, null);
+        plc.tampilkanPelanggan();
+
+        // klik baris tabel -> isi kolom Ubah dan ID Hapus
+        java.awt.event.MouseAdapter klik = new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                isiDariBaris((JTable) e.getSource());
+            }
+        };
+        jTable1.addMouseListener(klik);
+        jTable2.addMouseListener(klik);
+        jTable3.addMouseListener(klik);
+
+        // tombol Tambah / Ubah / Hapus
+        jButton3.addActionListener(e -> tambah());
+        jButton2.addActionListener(e -> kosongkanTambah());
+        jButton4.addActionListener(e -> ubah());
+        jButton5.addActionListener(e -> kosongkanUbah());
+        jButton7.addActionListener(e -> hapus());
+        jButton6.addActionListener(e -> PelangganHId.setText(""));
+
+        // menu navigasi di bagian atas
+        jButton1.addActionListener(e -> Navigasi.pindah(this, new Layanan()));
+        jButton8.addActionListener(e -> Navigasi.pindah(this, new Pemesanan()));
+        jButton9.addActionListener(e -> Navigasi.pindah(this, new Laporan()));
+        jButton10.addActionListener(e -> Navigasi.pindah(this, new Pembayaran()));
+        jButton11.addActionListener(e -> Navigasi.pindah(this, new Pegawai()));
+    }
+
+    private void isiDariBaris(JTable tabel) {
+        int baris = tabel.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+        String id = String.valueOf(tabel.getValueAt(baris, 0));
+        Object noHp = tabel.getValueAt(baris, 2);
+        pelangganUId.setText(id);
+        PelangganTextUNama.setText(String.valueOf(tabel.getValueAt(baris, 1)));
+        PelangganTextUNohp.setText(noHp == null ? "" : noHp.toString());
+        PelangganHId.setText(id);
+    }
+
+    // spasi dan tanda strip dibuang: "0812-3456 7890" -> "081234567890"
+    private String bersihkanNoHp(String noHp) {
+        return noHp.replaceAll("[\\s-]", "");
+    }
+
+    // validasi input (controller tidak memeriksa ini)
+    private boolean inputValid(String nama, String noHp) {
+        if (nama.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama pelanggan tidak boleh kosong.");
+            return false;
+        }
+        if (nama.length() > 100) {
+            JOptionPane.showMessageDialog(this, "Nama pelanggan maksimal 100 karakter.");
+            return false;
+        }
+        if (!noHp.isEmpty() && !noHp.matches("\\+?[0-9]{8,15}")) {
+            JOptionPane.showMessageDialog(this, "No. HP harus berupa angka 8-15 digit.");
+            return false;
+        }
+        return true;
+    }
+
+    private void tambah() {
+        String nama = PelangganTextTNama.getText().trim();
+        String noHp = bersihkanNoHp(PelangganTextTNohp.getText().trim());
+        if (!inputValid(nama, noHp)) {
+            return;
+        }
+
+        if (plc.tambahPelanggan(nama, noHp)) {
+            JOptionPane.showMessageDialog(this, "Pelanggan berhasil ditambahkan.");
+            kosongkanTambah();
+            plc.tampilkanPelanggan();
+        } else {
+            JOptionPane.showMessageDialog(this, "Gagal menyimpan data pelanggan.");
+        }
+    }
+
+    private void ubah() {
+        int id;
+        try {
+            id = Integer.parseInt(pelangganUId.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel dulu.");
+            return;
+        }
+        String nama = PelangganTextUNama.getText().trim();
+        String noHp = bersihkanNoHp(PelangganTextUNohp.getText().trim());
+        if (!inputValid(nama, noHp)) {
+            return;
+        }
+
+        if (plc.ubahPelanggan(id, nama, noHp)) {
+            JOptionPane.showMessageDialog(this, "Pelanggan berhasil diubah.");
+            kosongkanUbah();
+            plc.tampilkanPelanggan();
+        } else {
+            JOptionPane.showMessageDialog(this, "Gagal mengubah data pelanggan.");
+        }
+    }
+
+    private void hapus() {
+        int id;
+        try {
+            id = Integer.parseInt(PelangganHId.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel dulu atau isi ID dengan angka.");
+            return;
+        }
+
+        if (plc.hapusPelanggan(id)) {
+            JOptionPane.showMessageDialog(this, "Pelanggan berhasil dihapus.");
+            PelangganHId.setText("");
+            plc.tampilkanPelanggan();
+        } else {
+            JOptionPane.showMessageDialog(this, "Pelanggan tidak bisa dihapus. Kemungkinan masih punya riwayat booking.");
+        }
+    }
+
+    private void kosongkanTambah() {
+        PelangganTextTNama.setText("");
+        PelangganTextTNohp.setText("");
+    }
+
+    private void kosongkanUbah() {
+        pelangganUId.setText("");
+        PelangganTextUNama.setText("");
+        PelangganTextUNohp.setText("");
+    }
+
 
     /**
      * @param args the command line arguments

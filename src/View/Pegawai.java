@@ -4,6 +4,11 @@
  */
 package View;
 
+import Controller.PegawaiController;
+import javax.swing.JOptionPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author LENOVO
@@ -17,6 +22,7 @@ public class Pegawai extends javax.swing.JFrame {
      */
     public Pegawai() {
         initComponents();
+        siapkan();
     }
 
     /**
@@ -79,6 +85,7 @@ public class Pegawai extends javax.swing.JFrame {
         jLabel2.setText("Kasir Salon");
 
         jButton1.setText("Layanan");
+        jButton1.addActionListener(this::jButton1ActionPerformed);
 
         jButton2.setText("Booking");
         jButton2.addActionListener(this::jButton2ActionPerformed);
@@ -411,6 +418,144 @@ public class Pegawai extends javax.swing.JFrame {
     private void PegawaiTextUNamaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PegawaiTextUNamaActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_PegawaiTextUNamaActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jButton1ActionPerformed
+
+
+    PegawaiController pc = new PegawaiController();
+
+    // dipanggil dari konstruktor, setelah initComponents()
+    private void siapkan() {
+        // satu model dipakai dua tabel (Data Pegawai dan Ubah) supaya isinya selalu sama
+        DefaultTableModel model = pc.createTable();
+        jTable1.setModel(model);
+        jTable2.setModel(model);
+        jTable1.setDefaultEditor(Object.class, null);
+        jTable2.setDefaultEditor(Object.class, null);
+        pc.tampilkanPegawai();
+
+        // klik baris tabel -> isi kolom Ubah dan ID Hapus
+        java.awt.event.MouseAdapter klik = new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                isiDariBaris((JTable) e.getSource());
+            }
+        };
+        jTable1.addMouseListener(klik);
+        jTable2.addMouseListener(klik);
+
+        // tombol Tambah / Ubah / Hapus
+        jButton7.addActionListener(e -> tambah());
+        jButton8.addActionListener(e -> kosongkanTambah());
+        jButton9.addActionListener(e -> ubah());
+        jButton10.addActionListener(e -> kosongkanUbah());
+        jButton12.addActionListener(e -> hapus());
+        jButton11.addActionListener(e -> PegawaiHId.setText(""));
+
+        // menu navigasi di bagian atas
+        jButton1.addActionListener(e -> Navigasi.pindah(this, new Layanan()));
+        jButton2.addActionListener(e -> Navigasi.pindah(this, new Pemesanan()));
+        jButton3.addActionListener(e -> Navigasi.pindah(this, new Pembayaran()));
+        jButton5.addActionListener(e -> Navigasi.pindah(this, new Pelanggan()));
+        jButton6.addActionListener(e -> Navigasi.pindah(this, new Laporan()));
+    }
+
+    private void isiDariBaris(JTable tabel) {
+        int baris = tabel.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+        String id = String.valueOf(tabel.getValueAt(baris, 0));
+        Object spesialisasi = tabel.getValueAt(baris, 2);
+        PegawaiUid.setText(id);
+        PegawaiTextUNama.setText(String.valueOf(tabel.getValueAt(baris, 1)));
+        PegawaiTextUSpesialis.setText(spesialisasi == null ? "" : spesialisasi.toString());
+        PegawaiHId.setText(id);
+    }
+
+    // validasi input (controller tidak memeriksa ini)
+    private boolean inputValid(String nama, String spesialisasi) {
+        if (nama.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Nama pegawai tidak boleh kosong.");
+            return false;
+        }
+        if (nama.length() > 100 || spesialisasi.length() > 100) {
+            JOptionPane.showMessageDialog(this, "Nama dan spesialisasi maksimal 100 karakter.");
+            return false;
+        }
+        return true;
+    }
+
+    private void tambah() {
+        String nama = PegawaiTextTNama.getText().trim();
+        String spesialisasi = PegawaiTextTSpesialis.getText().trim();
+        if (!inputValid(nama, spesialisasi)) {
+            return;
+        }
+
+        if (pc.tambahPegawai(nama, spesialisasi)) {
+            JOptionPane.showMessageDialog(this, "Pegawai berhasil ditambahkan.");
+            kosongkanTambah();
+            pc.tampilkanPegawai();
+        } else {
+            JOptionPane.showMessageDialog(this, "Gagal menyimpan data pegawai.");
+        }
+    }
+
+    private void ubah() {
+        int id;
+        try {
+            id = Integer.parseInt(PegawaiUid.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel dulu.");
+            return;
+        }
+        String nama = PegawaiTextUNama.getText().trim();
+        String spesialisasi = PegawaiTextUSpesialis.getText().trim();
+        if (!inputValid(nama, spesialisasi)) {
+            return;
+        }
+
+        if (pc.ubahPegawai(id, nama, spesialisasi)) {
+            JOptionPane.showMessageDialog(this, "Pegawai berhasil diubah.");
+            kosongkanUbah();
+            pc.tampilkanPegawai();
+        } else {
+            JOptionPane.showMessageDialog(this, "Gagal mengubah data pegawai.");
+        }
+    }
+
+    private void hapus() {
+        int id;
+        try {
+            id = Integer.parseInt(PegawaiHId.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel dulu atau isi ID dengan angka.");
+            return;
+        }
+
+        if (pc.hapusPegawai(id)) {
+            JOptionPane.showMessageDialog(this, "Pegawai berhasil dihapus.");
+            PegawaiHId.setText("");
+            pc.tampilkanPegawai();
+        } else {
+            JOptionPane.showMessageDialog(this, "Pegawai tidak bisa dihapus. Kemungkinan masih dipakai di data booking.");
+        }
+    }
+
+    private void kosongkanTambah() {
+        PegawaiTextTNama.setText("");
+        PegawaiTextTSpesialis.setText("");
+    }
+
+    private void kosongkanUbah() {
+        PegawaiUid.setText("");
+        PegawaiTextUNama.setText("");
+        PegawaiTextUSpesialis.setText("");
+    }
+
 
     /**
      * @param args the command line arguments

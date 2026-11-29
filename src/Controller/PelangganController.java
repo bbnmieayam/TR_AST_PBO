@@ -40,7 +40,7 @@ public class PelangganController {
             this.dtm.fireTableDataChanged();
 
             // ambil semua data pelanggan
-            this.sql = "SELECT * FROM pelanggan ORDER BY nama";
+            this.sql = "SELECT * FROM pelanggan ORDER BY id";
             this.res = this.stm.executeQuery(sql);
 
             // masukkan hasil query ke tabel virtual

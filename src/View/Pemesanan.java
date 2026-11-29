@@ -4,6 +4,23 @@
  */
 package View;
 
+import Controller.BookingController;
+import Controller.LayananController;
+import Controller.PegawaiController;
+import Controller.PelangganController;
+import Model.StatusLayanan;
+import java.awt.event.ActionEvent;
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import javax.swing.JCheckBox;
+import javax.swing.JOptionPane;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author LENOVO
@@ -17,6 +34,7 @@ public class Pemesanan extends javax.swing.JFrame {
      */
     public Pemesanan() {
         initComponents();
+        siapkan();
     }
 
     /**
@@ -158,7 +176,11 @@ public class Pemesanan extends javax.swing.JFrame {
 
         jLabel4.setText("Layanan");
 
+        PemesananTextLayanan.addActionListener(this::PemesananTextLayananActionPerformed);
+
         jLabel5.setText("Pegawai");
+
+        PemesananTextPegawai.addActionListener(this::PemesananTextPegawaiActionPerformed);
 
         jLabel12.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         jLabel12.setText("Form Booking");
@@ -168,11 +190,17 @@ public class Pemesanan extends javax.swing.JFrame {
 
         jLabel6.setText("Tanggal");
 
+        PemesananTextTanggal.addActionListener(this::PemesananTextTanggalActionPerformed);
+
         jLabel7.setText("Jam mulai");
 
         jLabel10.setText("Estimasi Selesai");
 
+        PemesananTextEstimasi.addActionListener(this::PemesananTextEstimasiActionPerformed);
+
         jLabel11.setText("Total Biaya");
+
+        PemesananTextTotalbiaya.addActionListener(this::PemesananTextTotalbiayaActionPerformed);
 
         jButton7.setBackground(new java.awt.Color(0, 153, 255));
         jButton7.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
@@ -196,17 +224,10 @@ public class Pemesanan extends javax.swing.JFrame {
                             .addComponent(jLabel7)
                             .addComponent(PemesananTextJammulai, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(0, 0, Short.MAX_VALUE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel3)
-                            .addComponent(jLabel12))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel9)
-                            .addComponent(jLabel10))
-                        .addGap(183, 183, 183))
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel3)
+                            .addComponent(jLabel12)
                             .addGroup(jPanel3Layout.createSequentialGroup()
                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(PemesananTextPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -220,9 +241,11 @@ public class Pemesanan extends javax.swing.JFrame {
                                     .addComponent(PemesananTextEstimasi, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                                         .addComponent(PemesananTextTotalbiaya, javax.swing.GroupLayout.Alignment.LEADING)
-                                        .addComponent(jButton7, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE))))
+                                        .addComponent(jButton7, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE))
+                                    .addComponent(jLabel10)
+                                    .addComponent(jLabel9)))
                             .addComponent(jLabel2))
-                        .addContainerGap(64, Short.MAX_VALUE))))
+                        .addContainerGap(220, Short.MAX_VALUE))))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -301,34 +324,36 @@ public class Pemesanan extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel13)
-                    .addComponent(jScrollPane3))
-                .addContainerGap(38, Short.MAX_VALUE))
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane3)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addComponent(jLabel13)
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap()
                 .addComponent(jLabel13)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(71, 71, 71))
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 150, Short.MAX_VALUE)
+                .addGap(20, 20, 20))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();
@@ -345,6 +370,400 @@ public class Pemesanan extends javax.swing.JFrame {
     private void PemesananTextPelangganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PemesananTextPelangganActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_PemesananTextPelangganActionPerformed
+
+    private void PemesananTextEstimasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PemesananTextEstimasiActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_PemesananTextEstimasiActionPerformed
+
+    private void PemesananTextLayananActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PemesananTextLayananActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_PemesananTextLayananActionPerformed
+
+    private void PemesananTextPegawaiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PemesananTextPegawaiActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_PemesananTextPegawaiActionPerformed
+
+    private void PemesananTextTanggalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_PemesananTextTanggalActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_PemesananTextTanggalActionPerformed
+
+    // ============================================================
+    // LOGIKA PEMESANAN (booking)
+    // ============================================================
+    BookingController bc = new BookingController();
+    PelangganController plc = new PelangganController();
+    PegawaiController pgc = new PegawaiController();
+    LayananController lyc = new LayananController();
+
+    // pilihan yang sedang dipakai di form (id dari database)
+    private int idPelanggan = -1;
+    private int idPegawai = -1;
+    private final java.util.ArrayList<Integer> idLayanan = new java.util.ArrayList<>();
+
+    private final java.text.NumberFormat rp
+            = java.text.NumberFormat.getCurrencyInstance(new java.util.Locale("id", "ID"));
+    private final DateTimeFormatter fmtTanggal = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private final DateTimeFormatter fmtJam = DateTimeFormatter.ofPattern("H:mm");
+    private final DateTimeFormatter fmtTampil = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private final DateTimeFormatter fmtRingkas = DateTimeFormatter.ofPattern("dd-MM-yy HH:mm");
+    private final DateTimeFormatter fmtJamSaja = DateTimeFormatter.ofPattern("HH:mm");
+
+    // menu klik-kanan di tabel untuk mengubah status booking
+    private final javax.swing.JPopupMenu menuStatus = new javax.swing.JPopupMenu();
+
+    private void siapkan() {
+        rp.setMaximumFractionDigits(0);
+
+        // tabel booking (jTable2) diisi dari database
+        jTable2.setModel(bc.createTable());
+        bc.tampilkanBooking();
+        aturKolomTabel();
+        jTable2.setDefaultEditor(Object.class, null); // sel tidak bisa diketik
+        jTable2.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jTable2.setToolTipText("Klik kanan pada baris untuk mengubah status booking");
+
+        // field hasil hitungan tidak boleh diketik
+        PemesananTextEstimasi.setEditable(false);
+        PemesananTextTotalbiaya.setEditable(false);
+
+        // pelanggan, layanan, pegawai dipilih dari database lewat dialog (klik field-nya)
+        pasangPemilih(PemesananTextPelanggan, "Klik untuk memilih pelanggan", this::pilihPelanggan);
+        pasangPemilih(PemesananTextLayanan, "Klik untuk memilih layanan (boleh lebih dari satu)", this::pilihLayanan);
+        pasangPemilih(PemesananTextPegawai, "Klik untuk memilih pegawai", this::pilihPegawai);
+
+        // tanggal & jam: isi otomatis, estimasi selesai ikut berubah saat diketik
+        PemesananTextTanggal.setToolTipText("Format: tahun-bulan-tanggal, contoh 2026-11-29");
+        PemesananTextJammulai.setToolTipText("Format: jam:menit, contoh 14:30");
+        isiWaktuDefault();
+        java.awt.event.KeyAdapter ketik = new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyReleased(java.awt.event.KeyEvent e) {
+                updateRingkasan();
+            }
+        };
+        PemesananTextTanggal.addKeyListener(ketik);
+        PemesananTextJammulai.addKeyListener(ketik);
+
+        jButton7.addActionListener(e -> simpan());
+
+        // menu klik-kanan status
+        javax.swing.JMenuItem mulai = new javax.swing.JMenuItem("Mulai dilayani");
+        mulai.addActionListener(e -> ubahStatusDipilih(false));
+        javax.swing.JMenuItem selesai = new javax.swing.JMenuItem("Selesaikan");
+        selesai.addActionListener(e -> ubahStatusDipilih(true));
+        menuStatus.add(mulai);
+        menuStatus.add(selesai);
+        jTable2.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mousePressed(java.awt.event.MouseEvent e) {
+                tampilkanMenuStatus(e);
+            }
+
+            @Override
+            public void mouseReleased(java.awt.event.MouseEvent e) {
+                tampilkanMenuStatus(e);
+            }
+        });
+
+        // navigasi (jButton2 = Booking = halaman ini)
+        jButton1.addActionListener(e -> Navigasi.pindah(this, new Layanan()));
+        jButton3.addActionListener(e -> Navigasi.pindah(this, new Pembayaran()));
+        jButton4.addActionListener(e -> Navigasi.pindah(this, new Pelanggan()));
+        jButton5.addActionListener(e -> Navigasi.pindah(this, new Pegawai()));
+        jButton6.addActionListener(e -> Navigasi.pindah(this, new Laporan()));
+    }
+
+    // lebar kolom, judul, dan tampilan isi tabel booking
+    private void aturKolomTabel() {
+        javax.swing.table.TableColumnModel kolom = jTable2.getColumnModel();
+
+        // urutan kolom di model: ID, Pelanggan, Pegawai, Layanan, Mulai, Selesai, Status, Total
+        String[] judul = {"ID", "Pelanggan", "Pegawai", "Layanan", "Mulai", "Selesai", "Status", "Total"};
+        int[] lebar = {30, 120, 120, 140, 105, 105, 105, 90};
+        for (int i = 0; i < lebar.length; i++) {
+            kolom.getColumn(i).setHeaderValue(judul[i]);
+            kolom.getColumn(i).setPreferredWidth(lebar[i]);
+        }
+
+        // ID rata tengah
+        javax.swing.table.DefaultTableCellRenderer tengah = new javax.swing.table.DefaultTableCellRenderer();
+        tengah.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        kolom.getColumn(0).setCellRenderer(tengah);
+
+        // teks panjang (pelanggan, pegawai, layanan): arahkan mouse untuk melihat isi lengkapnya
+        javax.swing.table.DefaultTableCellRenderer teks = new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            protected void setValue(Object v) {
+                super.setValue(v);
+                setToolTipText(v == null ? null : v.toString());
+            }
+        };
+        kolom.getColumn(1).setCellRenderer(teks);
+        kolom.getColumn(2).setCellRenderer(teks);
+        kolom.getColumn(3).setCellRenderer(teks);
+
+        // mulai dan selesai: 28-11-26 11:00
+        javax.swing.table.DefaultTableCellRenderer mulai = new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            protected void setValue(Object v) {
+                setText(v instanceof Timestamp ? ((Timestamp) v).toLocalDateTime().format(fmtRingkas) : String.valueOf(v));
+            }
+        };
+        kolom.getColumn(4).setCellRenderer(mulai);
+        kolom.getColumn(5).setCellRenderer(mulai);
+
+        // status: "Menunggu", "Sedang Dilayani", "Selesai"
+        javax.swing.table.DefaultTableCellRenderer status = new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            protected void setValue(Object v) {
+                String s = String.valueOf(v);
+                try {
+                    s = StatusLayanan.fromString(s).getLabel();
+                } catch (IllegalArgumentException e) {
+                    // status tidak dikenal: tampilkan apa adanya
+                }
+                setText(s);
+            }
+        };
+        kolom.getColumn(6).setCellRenderer(status);
+
+        // total biaya: Rp75.000, rata kanan
+        javax.swing.table.DefaultTableCellRenderer uang = new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            protected void setValue(Object v) {
+                setText(v instanceof Number ? rp.format(((Number) v).doubleValue()) : String.valueOf(v));
+            }
+        };
+        uang.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        kolom.getColumn(7).setCellRenderer(uang);
+    }
+
+    // field read-only yang membuka dialog pilihan saat diklik
+    private void pasangPemilih(JTextField field, String tip, Runnable aksi) {
+        field.setEditable(false);
+        field.setToolTipText(tip);
+        field.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        field.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                aksi.run();
+            }
+        });
+    }
+
+    // ---------- memilih data dari database ----------
+
+    private void pilihPelanggan() {
+        DefaultTableModel m = plc.createTable(); // kolom: id, nama, no_hp
+        plc.tampilkanPelanggan();
+        String h = pilihDariTabel("Pelanggan", m, idPelanggan);
+        if (h == null) {
+            return;
+        }
+        idPelanggan = ambilId(h);
+        PemesananTextPelanggan.setText(h.substring(h.indexOf(" - ") + 3));
+    }
+
+    private void pilihPegawai() {
+        DefaultTableModel m = pgc.createTable(); // kolom: id, nama, spesialisasi
+        pgc.tampilkanPegawai();
+        String h = pilihDariTabel("Pegawai", m, idPegawai);
+        if (h == null) {
+            return;
+        }
+        idPegawai = ambilId(h);
+        PemesananTextPegawai.setText(h.substring(h.indexOf(" - ") + 3));
+    }
+
+    // layanan boleh lebih dari satu -> dialog berisi kotak centang
+    private void pilihLayanan() {
+        DefaultTableModel m = lyc.createTable(); // kolom: id, nama, harga, estimasi
+        lyc.tampilkanLayanan();
+        if (m.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "Belum ada layanan. Tambahkan dulu di menu Layanan.");
+            return;
+        }
+
+        int n = m.getRowCount();
+        int[] ids = new int[n];
+        String[] nama = new String[n];
+        JCheckBox[] kotak = new JCheckBox[n];
+        javax.swing.JPanel isi = new javax.swing.JPanel(new java.awt.GridLayout(0, 1));
+        for (int i = 0; i < n; i++) {
+            ids[i] = ((Number) m.getValueAt(i, 0)).intValue();
+            nama[i] = String.valueOf(m.getValueAt(i, 1));
+            double harga = ((Number) m.getValueAt(i, 2)).doubleValue();
+            int menit = ((Number) m.getValueAt(i, 3)).intValue();
+            kotak[i] = new JCheckBox(nama[i] + " - " + rp.format(harga) + " (" + menit + " menit)");
+            kotak[i].setSelected(idLayanan.contains(ids[i]));
+            isi.add(kotak[i]);
+        }
+        javax.swing.JScrollPane sp = new javax.swing.JScrollPane(isi);
+        sp.setPreferredSize(new java.awt.Dimension(420, 220));
+
+        int jawab = JOptionPane.showConfirmDialog(this, sp, "Pilih layanan",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (jawab != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        idLayanan.clear();
+        StringBuilder teks = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            if (kotak[i].isSelected()) {
+                idLayanan.add(ids[i]);
+                teks.append(teks.length() == 0 ? "" : ", ").append(nama[i]);
+            }
+        }
+        PemesananTextLayanan.setText(teks.toString());
+        updateRingkasan();
+    }
+
+    // dropdown berisi baris tabel (kolom 0 = id, 1 = nama, 2 = keterangan)
+    // return "id - nama (keterangan)" atau null jika dibatalkan / data kosong
+    private String pilihDariTabel(String judul, DefaultTableModel m, int idSekarang) {
+        if (m.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Belum ada data " + judul.toLowerCase() + ". Tambahkan dulu di menu " + judul + ".");
+            return null;
+        }
+        String[] item = new String[m.getRowCount()];
+        String terpilih = null;
+        for (int i = 0; i < item.length; i++) {
+            int id = ((Number) m.getValueAt(i, 0)).intValue();
+            item[i] = id + " - " + m.getValueAt(i, 1) + " (" + m.getValueAt(i, 2) + ")";
+            if (id == idSekarang) {
+                terpilih = item[i];
+            }
+        }
+        Object hasil = JOptionPane.showInputDialog(this, "Pilih " + judul.toLowerCase() + ":", judul,
+                JOptionPane.QUESTION_MESSAGE, null, item, terpilih);
+        return hasil == null ? null : hasil.toString();
+    }
+
+    // "12 - Sari (0812...)" -> 12
+    private int ambilId(String item) {
+        return Integer.parseInt(item.substring(0, item.indexOf(" - ")).trim());
+    }
+
+    // ---------- ringkasan: total biaya & estimasi selesai ----------
+    // total = jumlah harga semua layanan, durasi = jumlah estimasi menit (dihitung BookingController)
+    private void updateRingkasan() {
+        int[] ids = idLayananArray();
+        double total = bc.hitungTotalBiaya(ids);
+        int menit = bc.hitungDurasiMenit(ids);
+
+        PemesananTextTotalbiaya.setText(ids.length == 0 ? "" : rp.format(total));
+
+        LocalDateTime mulai = bacaWaktu();
+        if (ids.length == 0) {
+            PemesananTextEstimasi.setText("");
+        } else if (mulai == null) {
+            PemesananTextEstimasi.setText(menit + " menit");
+        } else {
+            PemesananTextEstimasi.setText(mulai.plusMinutes(menit).format(fmtTampil) + " (" + menit + " menit)");
+        }
+    }
+
+    private int[] idLayananArray() {
+        int[] a = new int[idLayanan.size()];
+        for (int i = 0; i < a.length; i++) {
+            a[i] = idLayanan.get(i);
+        }
+        return a;
+    }
+
+    // tanggal (yyyy-MM-dd) + jam (HH:mm) -> LocalDateTime, null jika formatnya salah
+    private LocalDateTime bacaWaktu() {
+        try {
+            LocalDate tgl = LocalDate.parse(PemesananTextTanggal.getText().trim());
+            LocalTime jam = LocalTime.parse(PemesananTextJammulai.getText().trim(), fmtJam);
+            return LocalDateTime.of(tgl, jam);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    // saran waktu: jam bulat berikutnya
+    private void isiWaktuDefault() {
+        LocalDateTime t = LocalDateTime.now().plusHours(1).withMinute(0).withSecond(0).withNano(0);
+        PemesananTextTanggal.setText(t.format(fmtTanggal));
+        PemesananTextJammulai.setText(t.format(DateTimeFormatter.ofPattern("HH:mm")));
+    }
+
+    // ---------- tombol Simpan Booking ----------
+    private void simpan() {
+        if (idPelanggan < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih pelanggan dulu.");
+            return;
+        }
+        if (idLayanan.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih minimal satu layanan.");
+            return;
+        }
+        if (idPegawai < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih pegawai dulu.");
+            return;
+        }
+        LocalDateTime mulai = bacaWaktu();
+        if (mulai == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Format tanggal atau jam salah.\nTanggal: yyyy-MM-dd (2026-11-29)\nJam: HH:mm (14:30)");
+            return;
+        }
+
+        // validasi waktu lampau, jadwal bentrok, dan hitung biaya dilakukan BookingController
+        if (!bc.tambahBooking(idPelanggan, idLayananArray(), idPegawai, Timestamp.valueOf(mulai))) {
+            JOptionPane.showMessageDialog(this, bc.pesan);
+            return;
+        }
+
+        JOptionPane.showMessageDialog(this, "Booking berhasil disimpan.\n"
+                + "Total biaya: " + PemesananTextTotalbiaya.getText() + "\n"
+                + "Estimasi selesai: " + PemesananTextEstimasi.getText());
+        bc.tampilkanBooking();
+        kosongkanForm();
+    }
+
+    private void kosongkanForm() {
+        idPelanggan = -1;
+        idPegawai = -1;
+        idLayanan.clear();
+        PemesananTextPelanggan.setText("");
+        PemesananTextLayanan.setText("");
+        PemesananTextPegawai.setText("");
+        PemesananTextEstimasi.setText("");
+        PemesananTextTotalbiaya.setText("");
+        isiWaktuDefault();
+    }
+
+    // ---------- ubah status lewat klik kanan di tabel ----------
+    private void tampilkanMenuStatus(java.awt.event.MouseEvent e) {
+        if (!e.isPopupTrigger()) {
+            return;
+        }
+        int baris = jTable2.rowAtPoint(e.getPoint());
+        if (baris >= 0) {
+            jTable2.setRowSelectionInterval(baris, baris);
+            menuStatus.show(e.getComponent(), e.getX(), e.getY());
+        }
+    }
+
+    // false = MENUNGGU -> SEDANG_DILAYANI, true = SEDANG_DILAYANI -> SELESAI
+    private void ubahStatusDipilih(boolean selesai) {
+        int baris = jTable2.getSelectedRow();
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih booking di tabel dulu.");
+            return;
+        }
+        int id = ((Number) jTable2.getValueAt(baris, 0)).intValue();
+        boolean ok = selesai ? bc.selesaikan(id) : bc.mulaiDilayani(id);
+        if (!ok) {
+            JOptionPane.showMessageDialog(this, bc.pesan);
+            return;
+        }
+        bc.tampilkanBooking();
+    }
 
     /**
      * @param args the command line arguments
@@ -408,4 +827,8 @@ public class Pemesanan extends javax.swing.JFrame {
     private javax.swing.JTable jTable2;
     private javax.swing.JTextArea jTextArea1;
     // End of variables declaration//GEN-END:variables
+
+    private void PemesananTextTotalbiayaActionPerformed(ActionEvent e) {
+        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+    }
 }

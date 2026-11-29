@@ -4,6 +4,11 @@
  */
 package View;
 
+import Controller.LayananController;
+import javax.swing.JOptionPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author LENOVO
@@ -17,6 +22,7 @@ public class Layanan extends javax.swing.JFrame {
      */
     public Layanan() {
         initComponents();
+        siapkan();
     }
 
     /**
@@ -398,8 +404,8 @@ public class Layanan extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(jLabel3)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 339, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(16, Short.MAX_VALUE))
+                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 339, Short.MAX_VALUE)
+                .addGap(16, 16, 16))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -447,6 +453,130 @@ public class Layanan extends javax.swing.JFrame {
     private void LayananTextUHargaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_LayananTextUHargaActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_LayananTextUHargaActionPerformed
+
+
+   LayananController lc = new LayananController();
+
+    private void siapkan() {
+        DefaultTableModel model = lc.createTable();
+        jTable1.setModel(model);
+        jTable2.setModel(model);
+        jTable3.setModel(model);
+        jTable1.setDefaultEditor(Object.class, null);
+        jTable2.setDefaultEditor(Object.class, null);
+        jTable3.setDefaultEditor(Object.class, null);
+        lc.tampilkanLayanan();
+
+        java.awt.event.MouseAdapter klik = new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                isiDariBaris((JTable) e.getSource());
+            }
+        };
+        jTable1.addMouseListener(klik);
+        jTable2.addMouseListener(klik);
+        jTable3.addMouseListener(klik);
+
+        jButton6.addActionListener(e -> tambah());
+        jButton5.addActionListener(e -> kosongkanTambah());
+        jButton8.addActionListener(e -> ubah());
+        jButton7.addActionListener(e -> kosongkanUbah());
+        jButton10.addActionListener(e -> hapus());
+        jButton9.addActionListener(e -> LayananHId.setText(""));
+
+        jButton2.addActionListener(e -> Navigasi.pindah(this, new Pemesanan()));
+        jButton3.addActionListener(e -> Navigasi.pindah(this, new Pembayaran()));
+        jButton4.addActionListener(e -> Navigasi.pindah(this, new Pegawai()));
+        jButton11.addActionListener(e -> Navigasi.pindah(this, new Pelanggan()));
+        jButton12.addActionListener(e -> Navigasi.pindah(this, new Laporan()));
+    }
+
+    private void isiDariBaris(JTable tabel) {
+        int baris = tabel.getSelectedRow();
+        if (baris < 0) {
+            return;
+        }
+        String id = String.valueOf(tabel.getValueAt(baris, 0));
+        LayananUId.setText(id);
+        LayananTextUNama.setText(String.valueOf(tabel.getValueAt(baris, 1)));
+        LayananTextUHarga.setText(String.valueOf(tabel.getValueAt(baris, 2)));
+        LayananTextUEstimasi.setText(String.valueOf(tabel.getValueAt(baris, 3)));
+        LayananHId.setText(id);
+    }
+
+    private void tambah() {
+        double harga;
+        int estimasi;
+        try {
+            harga = Double.parseDouble(LayananTextTHarga.getText().trim());
+            estimasi = Integer.parseInt(LayananTextTEstimasi.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Harga dan estimasi harus berupa angka (tanpa titik pemisah ribuan).");
+            return;
+        }
+
+        if (lc.tambahLayanan(LayananTextTNama.getText(), harga, estimasi)) {
+            JOptionPane.showMessageDialog(this, "Layanan berhasil ditambahkan.");
+            kosongkanTambah();
+            lc.tampilkanLayanan();
+        } else {
+            JOptionPane.showMessageDialog(this, lc.pesan);
+        }
+    }
+
+    private void ubah() {
+        int id;
+        double harga;
+        int estimasi;
+        try {
+            id = Integer.parseInt(LayananUId.getText().trim());
+            harga = Double.parseDouble(LayananTextUHarga.getText().trim());
+            estimasi = Integer.parseInt(LayananTextUEstimasi.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel dulu. Harga dan estimasi harus berupa angka.");
+            return;
+        }
+
+        if (lc.ubahLayanan(id, LayananTextUNama.getText(), harga, estimasi)) {
+            JOptionPane.showMessageDialog(this, "Layanan berhasil diubah.");
+            kosongkanUbah();
+            lc.tampilkanLayanan();
+        } else {
+            JOptionPane.showMessageDialog(this, lc.pesan);
+        }
+    }
+
+    private void hapus() {
+        int id;
+        try {
+            id = Integer.parseInt(LayananHId.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel dulu atau isi ID dengan angka.");
+            return;
+        }
+
+        if (lc.hapusLayanan(id)) {
+            JOptionPane.showMessageDialog(this, "Layanan berhasil dihapus.");
+            LayananHId.setText("");
+            lc.tampilkanLayanan();
+        } else {
+            JOptionPane.showMessageDialog(this, lc.pesan);
+        }
+    }
+
+    private void kosongkanTambah() {
+        LayananTextTNama.setText("");
+        LayananTextTHarga.setText("");
+        LayananTextTEstimasi.setText("");
+    }
+
+    private void kosongkanUbah() {
+        LayananUId.setText("");
+        LayananTextUNama.setText("");
+        LayananTextUHarga.setText("");
+        LayananTextUEstimasi.setText("");
+    }
+
 
     /**
      * @param args the command line arguments

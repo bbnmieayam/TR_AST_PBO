@@ -40,7 +40,7 @@ public class PegawaiController {
             this.dtm.fireTableDataChanged();
 
             // ambil semua data pegawai
-            this.sql = "SELECT * FROM pegawai ORDER BY nama";
+            this.sql = "SELECT * FROM pegawai ORDER BY id";
             this.res = this.stm.executeQuery(sql);
 
             // masukkan hasil query ke tabel virtual

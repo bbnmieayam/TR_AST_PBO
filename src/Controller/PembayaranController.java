@@ -6,6 +6,8 @@ import Model.PembayaranQris;
 import Utility.Koneksi;
 import java.sql.Statement;
 import java.sql.ResultSet;
+import java.util.Locale;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.table.DefaultTableModel;
 
 public class PembayaranController {
@@ -93,6 +95,61 @@ public class PembayaranController {
             return false;
         }
         return simpan(new PembayaranQris(idBooking, total));
+    }
+
+    // Method 5: isi combo Booking di form Pembayaran
+    // Hanya booking SELESAI yang belum dibayar. Format item: "12 - Sari - Rp150.000"
+    // Item pertama adalah placeholder (idBooking dibaca view dari teks sebelum " - ")
+    public DefaultComboBoxModel<String> modelBookingBelumBayar() {
+        DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
+        model.addElement("Pilih booking...");
+        try {
+            this.sql = "SELECT b.id, pl.nama, b.total_biaya "
+                    + "FROM booking b JOIN pelanggan pl ON pl.id = b.id_pelanggan "
+                    + "WHERE b.status = 'SELESAI' "
+                    + "AND NOT EXISTS (SELECT 1 FROM pembayaran p WHERE p.id_booking = b.id) "
+                    + "ORDER BY b.waktu_mulai DESC";
+            this.res = this.stm.executeQuery(sql);
+            while (res.next()) {
+                model.addElement(String.format(new Locale("id", "ID"), "%d - %s - Rp%,.0f",
+                        res.getInt("id"), res.getString("nama"), res.getDouble("total_biaya")));
+            }
+        } catch (Exception e) {
+            System.out.println("Query daftar booking gagal : " + e.getMessage());
+        }
+        return model;
+    }
+
+    // Method 6: data untuk nota satu booking
+    // return {pelanggan, pegawai, layanan (digabung koma), waktu mulai, total biaya} atau null jika gagal
+    public String[] dataBooking(int idBooking) {
+        try {
+            this.sql = "SELECT pl.nama AS pelanggan, pg.nama AS pegawai, "
+                    + "GROUP_CONCAT(l.nama SEPARATOR ', ') AS layanan, "
+                    + "b.waktu_mulai, b.total_biaya "
+                    + "FROM booking b "
+                    + "JOIN pelanggan pl ON pl.id = b.id_pelanggan "
+                    + "JOIN pegawai pg ON pg.id = b.id_pegawai "
+                    + "JOIN booking_layanan bl ON bl.id_booking = b.id "
+                    + "JOIN layanan l ON l.id = bl.id_layanan "
+                    + "WHERE b.id = " + idBooking + " "
+                    + "GROUP BY b.id, pl.nama, pg.nama, b.waktu_mulai, b.total_biaya";
+            this.res = this.stm.executeQuery(sql);
+            if (res.next()) {
+                return new String[]{
+                    res.getString("pelanggan"),
+                    res.getString("pegawai"),
+                    res.getString("layanan"),
+                    res.getString("waktu_mulai"),
+                    res.getString("total_biaya")
+                };
+            }
+            this.pesan = "Booking tidak ditemukan.";
+        } catch (Exception e) {
+            System.out.println("Query data booking gagal : " + e.getMessage());
+            this.pesan = "Gagal membaca data booking.";
+        }
+        return null;
     }
 
     // Return total biaya, atau -1 jika booking tidak boleh dibayar (alasannya di this.pesan)

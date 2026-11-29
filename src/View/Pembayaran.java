@@ -4,6 +4,10 @@
  */
 package View;
 
+import Controller.PembayaranController;
+import javax.swing.JOptionPane;
+import javax.swing.JTextField;
+
 /**
  *
  * @author LENOVO
@@ -17,6 +21,7 @@ public class Pembayaran extends javax.swing.JFrame {
      */
     public Pembayaran() {
         initComponents();
+        siapkan();
     }
 
     /**
@@ -134,7 +139,7 @@ public class Pembayaran extends javax.swing.JFrame {
                 .addComponent(jButton5)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jButton6)
-                .addContainerGap(172, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         jLabel1.setFont(new java.awt.Font("News701 BT", 1, 20)); // NOI18N
@@ -228,7 +233,7 @@ public class Pembayaran extends javax.swing.JFrame {
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jButton7)
                     .addComponent(jButton8))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(35, Short.MAX_VALUE))
         );
 
         jLabel9.setText("Nota Salon 67");
@@ -329,7 +334,7 @@ public class Pembayaran extends javax.swing.JFrame {
                     .addComponent(NotaKembalian, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addComponent(jLabel18)
-                .addContainerGap(17, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
@@ -343,9 +348,9 @@ public class Pembayaran extends javax.swing.JFrame {
                     .addComponent(jLabel1)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
+                        .addGap(18, 18, Short.MAX_VALUE)
                         .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(0, 28, Short.MAX_VALUE))
+                .addGap(28, 28, 28))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -354,17 +359,17 @@ public class Pembayaran extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap())
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -397,6 +402,233 @@ public class Pembayaran extends javax.swing.JFrame {
     private void NotaTanggalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_NotaTanggalActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_NotaTanggalActionPerformed
+
+    PembayaranController pc = new PembayaranController();
+
+    // total biaya booking yang sedang dipilih (angka asli, bukan teks di layar)
+    private double totalSekarang = 0;
+
+    // format rupiah tanpa desimal: 150000 -> "Rp150.000"
+    private final java.text.NumberFormat rp
+            = java.text.NumberFormat.getCurrencyInstance(new java.util.Locale("id", "ID"));
+
+    private void siapkan() {
+        rp.setMaximumFractionDigits(0);
+
+        // field hasil hitungan & nota tidak boleh diketik
+        JTextField[] hanyaBaca = {
+            PembayaranTextTotalbiaya, PembayaranTextKembalian,
+            NotaTanggal, NotaPelanggan, NotaPegawai, Notalayanan,
+            NotaTotal, NotaMetode, NotaBayar, NotaKembalian
+        };
+        for (JTextField t : hanyaBaca) {
+            t.setEditable(false);
+        }
+        PembayaranTextUangditerima.setEnabled(false); // aktif hanya jika metode Cash
+
+        // panel nota (jPanel4) tersembunyi dulu; baru muncul setelah tombol Cetak Nota ditekan
+        ((javax.swing.GroupLayout) jPanel1.getLayout()).setHonorsVisibility(jPanel4, false);
+        jPanel4.setVisible(false);
+
+        isiCombo();
+
+        // pilih booking -> total & nota (bagian kiri) terisi
+        PembayaranCbBooking.addActionListener(e -> pilihBooking());
+
+        // pilih metode -> atur kolom uang diterima
+        PembayaranRDCash.addActionListener(e -> pilihMetode());
+        PembayaranRDQris.addActionListener(e -> pilihMetode());
+
+        // setiap ketikan di "Uang diterima" -> kembalian langsung dihitung
+        PembayaranTextUangditerima.addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyReleased(java.awt.event.KeyEvent e) {
+                hitungKembalian();
+            }
+        });
+
+        jButton7.addActionListener(e -> bayar());
+        jButton8.addActionListener(e -> cetakNota());
+
+        // menu navigasi (jButton3 = halaman ini, tidak perlu)
+        jButton1.addActionListener(e -> Navigasi.pindah(this, new Layanan()));
+        jButton2.addActionListener(e -> Navigasi.pindah(this, new Pemesanan()));
+        jButton4.addActionListener(e -> Navigasi.pindah(this, new Pegawai()));
+        jButton5.addActionListener(e -> Navigasi.pindah(this, new Pelanggan()));
+        jButton6.addActionListener(e -> Navigasi.pindah(this, new Laporan()));
+    }
+
+    // isi combo dengan booking SELESAI yang belum dibayar
+    private void isiCombo() {
+        PembayaranCbBooking.setModel(pc.modelBookingBelumBayar());
+    }
+
+    // "12 - Sari - Rp150.000" -> 12 ; placeholder atau kosong -> -1
+    private int idTerpilih() {
+        Object item = PembayaranCbBooking.getSelectedItem();
+        if (item == null) {
+            return -1;
+        }
+        String s = item.toString();
+        int i = s.indexOf(" - ");
+        if (i < 0) {
+            return -1;
+        }
+        try {
+            return Integer.parseInt(s.substring(0, i).trim());
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    // ---------- 1. pilih booking ----------
+    private void pilihBooking() {
+        kosongkanInput();
+        kosongkanNota();
+
+        int id = idTerpilih();
+        if (id < 0) {
+            return;
+        }
+
+        String[] d = pc.dataBooking(id); // {pelanggan, pegawai, layanan, waktu mulai, total}
+        if (d == null) {
+            JOptionPane.showMessageDialog(this, pc.pesan);
+            return;
+        }
+
+        totalSekarang = Double.parseDouble(d[4]);
+        PembayaranTextTotalbiaya.setText(rp.format(totalSekarang));
+
+        NotaPelanggan.setText(d[0]);
+        NotaPegawai.setText(d[1]);
+        Notalayanan.setText(d[2]);
+        NotaTanggal.setText(d[3].substring(0, 16)); // "2026-11-27 14:30"
+        NotaTotal.setText(rp.format(totalSekarang));
+    }
+
+    // ---------- 2. pilih metode ----------
+    private void pilihMetode() {
+        if (PembayaranRDQris.isSelected()) {
+            // QRIS dibayar pas: tidak ada input & tidak ada kembalian
+            PembayaranTextUangditerima.setEnabled(false);
+            PembayaranTextUangditerima.setText(totalSekarang > 0 ? String.valueOf((long) totalSekarang) : "");
+            PembayaranTextKembalian.setText(totalSekarang > 0 ? rp.format(0) : "");
+        } else if (PembayaranRDCash.isSelected()) {
+            PembayaranTextUangditerima.setEnabled(true);
+            PembayaranTextUangditerima.setText("");
+            PembayaranTextKembalian.setText("");
+            PembayaranTextUangditerima.requestFocus();
+        }
+    }
+
+    // ---------- 3. hitung kembalian (sama dengan PembayaranCash.hitungKembalian) ----------
+    // kembalian = uang diterima - total biaya
+    private void hitungKembalian() {
+        if (!PembayaranRDCash.isSelected()) {
+            return;
+        }
+        Double uang = bacaUang();
+        if (uang == null || totalSekarang <= 0) {
+            PembayaranTextKembalian.setText("");
+        } else if (uang < totalSekarang) {
+            PembayaranTextKembalian.setText("Uang kurang " + rp.format(totalSekarang - uang));
+        } else {
+            PembayaranTextKembalian.setText(rp.format(uang - totalSekarang));
+        }
+    }
+
+    // ambil angka dari kolom uang; "150.000" atau "150000" -> 150000 ; kosong/bukan angka -> null
+    private Double bacaUang() {
+        String angka = PembayaranTextUangditerima.getText().replaceAll("[^0-9]", "");
+        if (angka.isEmpty()) {
+            return null;
+        }
+        return Double.parseDouble(angka);
+    }
+
+    // ---------- 4. tombol Bayar ----------
+    private void bayar() {
+        int id = idTerpilih();
+        if (id < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih booking dulu.");
+            return;
+        }
+
+        boolean berhasil;
+        String metode;
+        double dibayar;
+
+        if (PembayaranRDCash.isSelected()) {
+            Double uang = bacaUang();
+            if (uang == null) {
+                JOptionPane.showMessageDialog(this, "Isi uang diterima dengan angka.");
+                return;
+            }
+            metode = "CASH";
+            dibayar = uang;
+            berhasil = pc.bayarCash(id, uang);
+        } else if (PembayaranRDQris.isSelected()) {
+            metode = "QRIS";
+            dibayar = totalSekarang;
+            berhasil = pc.bayarQris(id);
+        } else {
+            JOptionPane.showMessageDialog(this, "Pilih metode pembayaran (Cash atau QRIS).");
+            return;
+        }
+
+        if (!berhasil) {
+            JOptionPane.showMessageDialog(this, pc.pesan);
+            return;
+        }
+
+        // isi bagian bawah nota (bagian atas sudah terisi saat booking dipilih)
+        NotaTanggal.setText(java.time.LocalDateTime.now()
+                .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")));
+        NotaMetode.setText(metode);
+        NotaBayar.setText(rp.format(dibayar));
+        NotaKembalian.setText(rp.format(pc.kembalianTerakhir));
+
+        JOptionPane.showMessageDialog(this, "Pembayaran berhasil."
+                + ("CASH".equals(metode) ? "\nKembalian: " + rp.format(pc.kembalianTerakhir) : ""));
+
+        // booking ini sudah lunas -> hilang dari combo; nota dibiarkan tampil untuk dicetak
+        isiCombo();
+        kosongkanInput();
+    }
+
+    // ---------- 5. tombol Cetak Nota ----------
+    // nota (isinya sudah diisi saat Bayar) baru ditampilkan di sini
+    private void cetakNota() {
+        if (NotaBayar.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Lakukan pembayaran dulu sebelum mencetak nota.");
+            return;
+        }
+        jPanel4.setVisible(true);
+    }
+
+    // ---------- pembersih ----------
+    private void kosongkanInput() {
+        totalSekarang = 0;
+        PembayaranTextTotalbiaya.setText("");
+        PembayaranTextUangditerima.setText("");
+        PembayaranTextUangditerima.setEnabled(false);
+        PembayaranTextKembalian.setText("");
+        buttonGroup2.clearSelection();
+    }
+
+    private void kosongkanNota() {
+        jPanel4.setVisible(false);
+        NotaTanggal.setText("");
+        NotaPelanggan.setText("");
+        NotaPegawai.setText("");
+        Notalayanan.setText("");
+        NotaTotal.setText("");
+        NotaMetode.setText("");
+        NotaBayar.setText("");
+        NotaKembalian.setText("");
+    }
+
 
     /**
      * @param args the command line arguments
