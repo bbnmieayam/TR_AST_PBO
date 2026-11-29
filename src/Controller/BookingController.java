@@ -123,7 +123,6 @@ public class BookingController {
         try {
             // 4. cek jadwal bentrok: dua jadwal bertabrakan jika mulaiBaru < selesaiLama DAN selesaiBaru > mulaiLama
             this.sql = "SELECT COUNT(*) FROM booking WHERE id_pegawai = " + bk.getId_pegawai()
-                    + " AND status <> 'SELESAI'"
                     + " AND '" + bk.getWaktu_mulai() + "' < waktu_selesai"
                     + " AND '" + bk.getWaktu_selesai() + "' > waktu_mulai";
             this.res = this.stm.executeQuery(sql);
@@ -131,10 +130,9 @@ public class BookingController {
                 this.pesan = "Pegawai sudah punya jadwal pada jam tersebut.";
                 return false;
             }
-            
+
             // jika pelanggan yang sama juga tidak boleh punya dua booking yang bertabrakan
             this.sql = "SELECT COUNT(*) FROM booking WHERE id_pelanggan = " + bk.getId_pelanggan()
-                    + " AND status <> 'SELESAI'"
                     + " AND '" + bk.getWaktu_mulai() + "' < waktu_selesai"
                     + " AND '" + bk.getWaktu_selesai() + "' > waktu_mulai";
             this.res = this.stm.executeQuery(sql);
@@ -223,7 +221,6 @@ public class BookingController {
     }
 
     // helper
-
     // cek apakah baris dengan id tersebut ada di tabel (nama tabel selalu dari kode, bukan input)
     private boolean ada(String tabel, int id) {
         try {
