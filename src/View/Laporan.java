@@ -47,7 +47,7 @@ public class Laporan extends javax.swing.JFrame {
         jButton6 = new javax.swing.JButton();
         jLabel1 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        jTable2 = new javax.swing.JTable();
         jPanel3 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
         LaporanTextTotal = new javax.swing.JTextField();
@@ -131,25 +131,33 @@ public class Laporan extends javax.swing.JFrame {
                 .addComponent(jButton5)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jButton6)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(133, Short.MAX_VALUE))
         );
 
         jLabel1.setFont(new java.awt.Font("News701 BT", 1, 20)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(232, 197, 200));
         jLabel1.setText("Laporan");
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        jTable2.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
             },
             new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
+                "No Transaksi", "Tgl Bayar", "Pelanggan", "Pegawai", "Layanan", "Metode"
             }
-        ));
-        jScrollPane1.setViewportView(jTable1);
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class, java.lang.String.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
+        jScrollPane1.setViewportView(jTable2);
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         jLabel4.setText("Total Pendapatan");
@@ -228,7 +236,7 @@ public class Laporan extends javax.swing.JFrame {
                 .addComponent(jLabel5)
                 .addGap(18, 18, 18)
                 .addComponent(LaporanTextQris, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(27, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         jLabel6.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
@@ -252,7 +260,7 @@ public class Laporan extends javax.swing.JFrame {
                 .addComponent(jLabel6)
                 .addGap(18, 18, 18)
                 .addComponent(LaporanTextTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(28, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
@@ -263,21 +271,24 @@ public class Laporan extends javax.swing.JFrame {
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(49, 49, 49)
-                        .addComponent(jLabel1))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(30, 30, 30)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 614, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGap(49, 49, 49)
+                                .addComponent(jLabel1))
+                            .addGroup(jPanel1Layout.createSequentialGroup()
+                                .addGap(30, 30, 30)
                                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
                                 .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
                                 .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addGap(18, 18, 18)
-                                .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))))
-                .addContainerGap(34, Short.MAX_VALUE))
+                                .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(0, 179, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jScrollPane1)))
+                .addContainerGap())
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -285,16 +296,15 @@ public class Laporan extends javax.swing.JFrame {
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addGap(14, 14, 14)
                 .addComponent(jLabel1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                    .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel6, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(10, 10, 10)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jPanel6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(18, 18, 18)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 197, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(37, Short.MAX_VALUE))
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addContainerGap())
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -338,11 +348,11 @@ public class Laporan extends javax.swing.JFrame {
         for (JTextField t : new JTextField[]{LaporanTextTotal, LaporanTextCash, LaporanTextQris, LaporanTextTransaksi}) {
             t.setEditable(false);
         }
-        jTable1.setDefaultEditor(Object.class, null);
-        jTable1.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        jTable2.setDefaultEditor(Object.class, null);
+        jTable2.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
 
         // klik dua kali pada baris transaksi -> tampilkan nota
-        jTable1.addMouseListener(new java.awt.event.MouseAdapter() {
+        jTable2.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
                 if (e.getClickCount() == 2) {
@@ -419,7 +429,7 @@ public class Laporan extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, lc.pesan);
             return;
         }
-        jTable1.setModel(lc.createTablePendapatan());
+        jTable2.setModel(lc.createTablePendapatan());
         aturKolomPendapatan();
 
         LaporanTextTotal.setText(rp.format(total));
@@ -429,7 +439,7 @@ public class Laporan extends javax.swing.JFrame {
 
         jLabel1.setText(judul);
         modePendapatan = true;
-        jTable1.setToolTipText("Klik dua kali pada baris untuk melihat nota");
+        jTable2.setToolTipText("Klik dua kali pada baris untuk melihat nota");
     }
 
     private void pilihRentang() {
@@ -470,7 +480,7 @@ public class Laporan extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, lc.pesan);
             return;
         }
-        jTable1.setModel(lc.createTableRiwayat());
+        jTable2.setModel(lc.createTableRiwayat());
         aturKolomRiwayat();
 
         // kotak ringkasan khusus pendapatan, tidak dipakai di tampilan riwayat
@@ -481,9 +491,9 @@ public class Laporan extends javax.swing.JFrame {
 
         jLabel1.setText("Riwayat Layanan: " + nama);
         modePendapatan = false;
-        jTable1.setToolTipText(null);
+        jTable2.setToolTipText(null);
 
-        if (jTable1.getRowCount() == 0) {
+        if (jTable2.getRowCount() == 0) {
             JOptionPane.showMessageDialog(this, nama + " belum punya riwayat layanan.");
         }
     }
@@ -496,12 +506,12 @@ public class Laporan extends javax.swing.JFrame {
                     "Nota hanya tersedia di tampilan pendapatan.\nPilih Tampilkan > Semua pendapatan.");
             return;
         }
-        int baris = jTable1.getSelectedRow();
+        int baris = jTable2.getSelectedRow();
         if (baris < 0) {
             JOptionPane.showMessageDialog(this, "Pilih transaksi di tabel dulu.");
             return;
         }
-        int id = ((Number) jTable1.getValueAt(baris, 0)).intValue();
+        int id = ((Number) jTable2.getValueAt(baris, 0)).intValue();
         String[] d = lc.dataNota(id); // {id, waktu, pelanggan, layanan, pegawai, metode, total, bayar, kembalian}
         if (d == null) {
             JOptionPane.showMessageDialog(this, lc.pesan);
@@ -542,7 +552,7 @@ public class Laporan extends javax.swing.JFrame {
     // ---------- tampilan kolom tabel ----------
 
     private void aturKolomPendapatan() {
-        javax.swing.table.TableColumnModel k = jTable1.getColumnModel();
+        javax.swing.table.TableColumnModel k = jTable2.getColumnModel();
         // urutan kolom: No Transaksi, Tanggal Bayar, Pelanggan, Terapis, Layanan, Metode, Dibayar, Kembalian
         String[] judul = {"No Transaksi", "Tanggal Bayar", "Pelanggan", "Terapis", "Layanan", "Metode", "Dibayar", "Kembalian"};
         int[] lebar = {95, 130, 130, 120, 200, 70, 100, 100};
@@ -568,7 +578,7 @@ public class Laporan extends javax.swing.JFrame {
     }
 
     private void aturKolomRiwayat() {
-        javax.swing.table.TableColumnModel k = jTable1.getColumnModel();
+        javax.swing.table.TableColumnModel k = jTable2.getColumnModel();
         String[] judul = {"Tanggal", "Jam", "Pelanggan", "Layanan", "Terapis", "Biaya", "Status"};
         int[] lebar = {90, 60, 140, 220, 130, 100, 110};
         for (int i = 0; i < lebar.length; i++) {
@@ -662,6 +672,6 @@ public class Laporan extends javax.swing.JFrame {
     private javax.swing.JPanel jPanel5;
     private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
+    private javax.swing.JTable jTable2;
     // End of variables declaration//GEN-END:variables
 }

@@ -18,10 +18,10 @@ public class LaporanController {
     public ResultSet res;
     public String sql;
 
-    // alasan gagal (untuk JOptionPane); dikosongkan setiap method tampil dipanggil
+    
     public String pesan = "";
 
-    // ringkasan laporan pendapatan terakhir yang ditampilkan (untuk label di view)
+    
     public double totalCash = 0;
     public double totalQris = 0;
     public int jumlahTransaksi = 0;
@@ -34,6 +34,8 @@ public class LaporanController {
         db.config();
         this.cn = db.cn;
         this.stm = db.stm;
+        createTablePendapatan();
+        createTableRiwayat();
     }
 
     // Method 1: Desain tabel virtual Laporan Pendapatan
@@ -65,8 +67,7 @@ public class LaporanController {
         return this.dtmRiwayat;
     }
 
-    // Method 3: Laporan Pendapatan berdasarkan rentang tanggal (YYYY-MM-DD, kedua ujung ikut dihitung)
-    // return total pendapatan; jika input salah, return 0 dan alasannya ada di this.pesan
+    // Method 3: Laporan Pendapatan berdasarkan rentang tanggal (YYYY-MM-DD)
     public double tampilkanLaporanPendapatan(String tanggalMulai, String tanggalSelesai) {
         this.pesan = "";
         LocalDate dari;
@@ -91,12 +92,8 @@ public class LaporanController {
         return muatPendapatan(null, null);
     }
 
-    // Isi tabel pendapatan: satu baris per pembayaran.
-    // Pendapatan (kotak ringkasan) dihitung dari total biaya booking, bukan dari uang yang
-    // diterima, karena pembayaran CASH bisa lebih besar dari total (selisihnya kembalian).
-    // Tabel menampilkan Dibayar dan Kembalian; total = Dibayar - Kembalian.
-    // Nama layanan digabung koma karena satu booking boleh punya beberapa layanan.
     private double muatPendapatan(String dari, String sampai) {
+        createTablePendapatan(); 
         double total = 0;
         this.totalCash = 0;
         this.totalQris = 0;
@@ -129,16 +126,16 @@ public class LaporanController {
                         double nominal = rs.getDouble("total_biaya");
                         String metode = rs.getString("metode");
                         total += nominal;
-                        if ("CASH".equals(metode)) {
+                        if ("CASH".equalsIgnoreCase(metode)) {
                             this.totalCash += nominal;
-                        } else if ("QRIS".equals(metode)) {
+                        } else if ("QRIS".equalsIgnoreCase(metode)) {
                             this.totalQris += nominal;
                         }
                         this.jumlahTransaksi++;
 
                         Object[] obj = new Object[8];
                         obj[0] = rs.getInt("id");
-                        obj[1] = rs.getString("waktu_bayar");
+                        obj[1] = rs.getString("waktu_bayar") != null ? rs.getString("waktu_bayar") : "-";
                         obj[2] = rs.getString("pelanggan");
                         obj[3] = rs.getString("pegawai");
                         obj[4] = rs.getString("layanan");
@@ -158,6 +155,7 @@ public class LaporanController {
 
     // Method 5: Riwayat layanan satu pelanggan (semua booking, dari yang terbaru)
     public void tampilkanRiwayatPelanggan(int idPelanggan) {
+        createTableRiwayat();
         this.pesan = "";
         this.dtmRiwayat.setRowCount(0);
         try {
@@ -180,8 +178,8 @@ public class LaporanController {
                         Timestamp mulai = rs.getTimestamp("waktu_mulai");
 
                         Object[] obj = new Object[7];
-                        obj[0] = mulai.toLocalDateTime().toLocalDate().toString(); // 2026-11-29
-                        obj[1] = mulai.toLocalDateTime().toLocalTime().toString(); // 14:30
+                        obj[0] = mulai != null ? mulai.toLocalDateTime().toLocalDate().toString() : "-";
+                        obj[1] = mulai != null ? mulai.toLocalDateTime().toLocalTime().toString() : "-";
                         obj[2] = rs.getString("pelanggan");
                         obj[3] = rs.getString("layanan");
                         obj[4] = rs.getString("pegawai");
@@ -198,8 +196,6 @@ public class LaporanController {
     }
 
     // Method 6: data lengkap satu nota (satu pembayaran)
-    // return {id, waktu bayar, pelanggan, layanan, pegawai, metode, total biaya, jumlah bayar, kembalian}
-    // atau null jika tidak ditemukan / gagal (alasannya di this.pesan)
     public String[] dataNota(int idPembayaran) {
         this.pesan = "";
         try {
