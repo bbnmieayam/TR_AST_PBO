@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Waktu pembuatan: 29 Nov 2026 pada 06.54
+-- Waktu pembuatan: 01 Des 2026 pada 06.32
 -- Versi server: 8.4.7
 -- Versi PHP: 8.3.28
 
@@ -39,7 +39,16 @@ CREATE TABLE IF NOT EXISTS `booking` (
   PRIMARY KEY (`id`),
   KEY `id_pelanggan` (`id_pelanggan`),
   KEY `idx_jadwal_pegawai` (`id_pegawai`,`waktu_mulai`,`waktu_selesai`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data untuk tabel `booking`
+--
+
+INSERT INTO `booking` (`id`, `id_pelanggan`, `id_pegawai`, `waktu_mulai`, `waktu_selesai`, `status`, `total_biaya`) VALUES
+(1, 2, 1, '2026-11-29 15:00:00', '2026-11-29 15:30:00', 'SELESAI', 35000.00),
+(2, 2, 1, '2026-11-29 15:00:00', '2026-11-29 16:30:00', 'SELESAI', 110000.00),
+(3, 2, 1, '2026-11-29 16:30:00', '2026-11-29 17:00:00', 'SELESAI', 35000.00);
 
 -- --------------------------------------------------------
 
@@ -55,6 +64,16 @@ CREATE TABLE IF NOT EXISTS `booking_layanan` (
   PRIMARY KEY (`id_booking`,`id_layanan`),
   KEY `id_layanan` (`id_layanan`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data untuk tabel `booking_layanan`
+--
+
+INSERT INTO `booking_layanan` (`id_booking`, `id_layanan`, `harga_saat_booking`) VALUES
+(1, 2, 35000.00),
+(2, 2, 35000.00),
+(2, 3, 75000.00),
+(3, 2, 35000.00);
 
 -- --------------------------------------------------------
 
@@ -156,7 +175,41 @@ CREATE TABLE IF NOT EXISTS `pembayaran` (
   `waktu_bayar` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `id_booking` (`id_booking`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data untuk tabel `pembayaran`
+--
+
+INSERT INTO `pembayaran` (`id`, `id_booking`, `metode`, `jumlah_bayar`, `kembalian`, `waktu_bayar`) VALUES
+(1, 1, 'QRIS', 35000.00, 0.00, '2026-11-29 14:29:53'),
+(2, 2, 'CASH', 120000.00, 10000.00, '2026-11-29 14:35:59'),
+(3, 3, 'QRIS', 35000.00, 0.00, '2026-11-29 14:46:00');
+
+-- --------------------------------------------------------
+
+--
+-- Struktur dari tabel `pengguna`
+--
+
+DROP TABLE IF EXISTS `pengguna`;
+CREATE TABLE IF NOT EXISTS `pengguna` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
+  `password` char(64) COLLATE utf8mb4_general_ci NOT NULL,
+  `nama` varchar(100) COLLATE utf8mb4_general_ci NOT NULL,
+  `role` enum('ADMIN','STAFF') COLLATE utf8mb4_general_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `username` (`username`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data untuk tabel `pengguna`
+--
+
+INSERT INTO `pengguna` (`id`, `username`, `password`, `nama`, `role`) VALUES
+(1, 'admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 'Admin Salon', 'ADMIN'),
+(2, 'staff', '10176e7b7b24d317acfcf8d2064cfd2f24e154f7b5a96603077d5ef813d6a6b6', 'Staff Salon', 'STAFF');
 
 --
 -- Ketidakleluasaan untuk tabel pelimpahan (Dumped Tables)
